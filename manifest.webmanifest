@@ -1,0 +1,20 @@
+{
+  "name": "Naughty Elf OS",
+  "short_name": "Elf OS",
+  "description": "A pretend, harmless Christmas prank app. A cheeky elf has 'hacked' the iPad. Nothing is really changed.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04130a",
+  "theme_color": "#04130a",
+  "lang": "en-GB",
+  "categories": ["entertainment", "kids"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

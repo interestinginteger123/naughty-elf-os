@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="A pretend, harmless Christmas prank app. A cheeky elf has 'hacked' your iPad. Nothing is really changed.">
+  <meta name="theme-color" content="#04130a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Elf OS">
+  <title>Naughty Elf OS</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <!-- Boot: the "you've been hacked" terminal -->
+  <section id="boot" class="boot" aria-label="Elf hacker terminal">
+    <pre id="boot-text" class="boot-text" aria-live="polite"></pre>
+    <button id="boot-go" class="boot-go" type="button" hidden>Tap to see what the elf did</button>
+  </section>
+
+  <!-- Main desktop -->
+  <main id="desk" class="desk" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">🎄</span>
+        <span class="brand-name">Naughty Elf OS</span>
+        <span id="clock" class="clock"></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="mute-btn" class="icon-btn" type="button" aria-pressed="false" aria-label="Mute sounds">🔊</button>
+        <button id="help-btn" class="icon-btn exit-btn" type="button" aria-label="How to exit">❓ Exit</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <button id="elf" class="elf" type="button" aria-label="Poke the elf">
+        <svg viewBox="80 70 360 360" aria-hidden="true">
+          <path d="M150 230 C170 130 260 80 370 110 L330 170 C320 200 340 220 360 230 Z" fill="#dc2626"/>
+          <circle class="pompom" cx="380" cy="108" r="26" fill="#f8fafc"/>
+          <rect x="140" y="218" width="232" height="34" rx="17" fill="#f8fafc"/>
+          <path d="M150 290 L92 250 L150 330 Z" fill="#fcd9b6"/>
+          <path d="M362 290 L420 250 L362 330 Z" fill="#fcd9b6"/>
+          <ellipse cx="256" cy="320" rx="112" ry="100" fill="#fcd9b6"/>
+          <rect x="172" y="282" width="72" height="40" rx="12" fill="#0f172a"/>
+          <rect x="268" y="282" width="72" height="40" rx="12" fill="#0f172a"/>
+          <rect x="240" y="292" width="32" height="8" fill="#0f172a"/>
+          <rect class="glint" x="184" y="290" width="22" height="8" rx="4" fill="#22c55e"/>
+          <rect class="glint" x="280" y="290" width="22" height="8" rx="4" fill="#22c55e"/>
+          <path d="M206 360 Q256 400 310 352" stroke="#7f1d1d" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <circle cx="190" cy="352" r="14" fill="#f87171" opacity="0.5"/>
+          <circle cx="324" cy="346" r="14" fill="#f87171" opacity="0.5"/>
+        </svg>
+      </button>
+      <div class="bubble-wrap">
+        <p id="bubble" class="bubble" aria-live="polite"></p>
+        <div class="term" aria-label="North Pole hacker terminal">
+          <div class="term-head"><span></span><span></span><span></span> north-pole@elf-os:~</div>
+          <pre id="term" class="term-body" aria-hidden="true"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="tiles" aria-label="Elf apps">
+      <button class="tile" type="button" data-open="scanner">
+        <span class="tile-icon" aria-hidden="true">📋</span>
+        <span class="tile-name">Naughty List Scanner</span>
+        <span class="tile-sub">Are you naughty or nice?</span>
+      </button>
+      <button class="tile" type="button" data-open="ransom">
+        <span class="tile-icon" aria-hidden="true">🍪</span>
+        <span class="tile-name">Biscuit Ransom</span>
+        <span class="tile-sub">The elf wants snacks</span>
+      </button>
+      <button class="tile" type="button" data-open="prank">
+        <span class="tile-icon" aria-hidden="true">🎁</span>
+        <span class="tile-name">Today's Prank</span>
+        <span id="countdown" class="tile-sub">Days to Christmas…</span>
+      </button>
+      <button class="tile" type="button" data-open="homework">
+        <span class="tile-icon" aria-hidden="true">📚</span>
+        <span class="tile-name">Homework Installer</span>
+        <span class="tile-sub">Download 9,000 worksheets</span>
+      </button>
+      <button class="tile tile-santa" type="button" data-open="santa">
+        <span class="tile-icon" aria-hidden="true">🎅</span>
+        <span class="tile-name">Santa Override</span>
+        <span class="tile-sub">Secret code needed</span>
+      </button>
+    </section>
+
+    <p id="calm-banner" class="calm-banner" hidden>🎅 Santa Override is on. The elf is asleep in the workshop.
+      <button id="wake-elf" class="link-btn" type="button">Let the elf back in</button>
+    </p>
+  </main>
+
+  <!-- The uninstall button that runs away -->
+  <button id="runaway" class="runaway" type="button" hidden>🗑️ Uninstall Elf</button>
+
+  <!-- Panels -->
+  <div id="scrim" class="scrim" hidden></div>
+
+  <section id="panel-scanner" class="panel" role="dialog" aria-modal="true" aria-labelledby="scanner-title" hidden>
+    <button class="close" type="button" aria-label="Close">✕</button>
+    <h2 id="scanner-title">📋 Naughty List Scanner 3000</h2>
+    <p class="small">Official-ish North Pole equipment. Nothing you type leaves this iPad.</p>
+    <form id="scan-form" class="row" autocomplete="off">
+      <label class="sr-only" for="scan-name">Name to scan</label>
+      <input id="scan-name" class="input" type="text" maxlength="24" placeholder="Type a name (or leave blank)" enterkeyhint="go" autocapitalize="words" spellcheck="false">
+      <button class="btn" type="submit">Scan!</button>
+    </form>
+    <div class="meter" aria-hidden="true"><div id="scan-bar" class="meter-fill"></div></div>
+    <pre id="scan-log" class="log" aria-live="polite"></pre>
+    <div id="scan-result" class="result" aria-live="polite"></div>
+  </section>
+
+  <section id="panel-ransom" class="panel" role="dialog" aria-modal="true" aria-labelledby="ransom-title" hidden>
+    <button class="close" type="button" aria-label="Close">✕</button>
+    <h2 id="ransom-title">🍪 Biscuit Ransom Note</h2>
+    <div class="ransom-note">
+      <p id="ransom-text"></p>
+      <p class="ransom-timer">Time left: <strong id="ransom-timer">60</strong> seconds</p>
+    </div>
+    <p class="small">Pay the elf with:</p>
+    <div class="choices">
+      <button class="btn" type="button" data-biscuit="Chocolate chip cookie">🍪 Chocolate chip</button>
+      <button class="btn" type="button" data-biscuit="Custard cream">🟨 Custard cream</button>
+      <button class="btn" type="button" data-biscuit="Jammie Dodger">❤️ Jammie Dodger</button>
+      <button class="btn" type="button" data-biscuit="Gingerbread person">🫚 Gingerbread</button>
+      <button class="btn btn-alt" type="button" data-biscuit="carrot">🥕 A carrot</button>
+      <button class="btn btn-alt" type="button" id="negotiate">🤝 Negotiate</button>
+    </div>
+    <p id="ransom-reply" class="result" aria-live="polite"></p>
+  </section>
+
+  <section id="panel-prank" class="panel" role="dialog" aria-modal="true" aria-labelledby="prank-title" hidden>
+    <button class="close" type="button" aria-label="Close">✕</button>
+    <h2 id="prank-title">🎁 Today's Elf Prank</h2>
+    <p id="prank-date" class="small"></p>
+    <div class="prank-card">
+      <h3 id="prank-name"></h3>
+      <p id="prank-desc"></p>
+    </div>
+    <div class="prank-card idea">
+      <h3>Prank idea for you to play today</h3>
+      <p id="prank-idea"></p>
+    </div>
+    <p id="prank-xmas" class="small"></p>
+  </section>
+
+  <section id="panel-homework" class="panel" role="dialog" aria-modal="true" aria-labelledby="homework-title" hidden>
+    <button class="close" type="button" aria-label="Close">✕</button>
+    <h2 id="homework-title">📚 Homework Installer</h2>
+    <p class="small">The elf is installing EXTRA homework. Pretend homework. Not real. Phew.</p>
+    <div class="meter big" aria-hidden="true"><div id="hw-bar" class="meter-fill"></div></div>
+    <p class="hw-percent"><strong id="hw-percent">0%</strong> <span id="hw-file"></span></p>
+    <pre id="hw-log" class="log" aria-live="polite"></pre>
+    <div class="row">
+      <button id="hw-start" class="btn" type="button">Start install</button>
+      <button id="hw-cancel" class="btn btn-alt" type="button" disabled>Cancel</button>
+    </div>
+  </section>
+
+  <section id="panel-santa" class="panel" role="dialog" aria-modal="true" aria-labelledby="santa-title" hidden>
+    <button class="close" type="button" aria-label="Close">✕</button>
+    <h2 id="santa-title">🎅 Santa Override</h2>
+    <p class="small">Only Santa knows the code. Type it to send the elf back to the workshop.</p>
+    <div id="code-display" class="code-display" aria-live="polite">_ _ _ _</div>
+    <div class="keypad">
+      <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+      <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+      <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+      <button type="button" data-key="clear" aria-label="Clear">⌫</button><button type="button" data-key="0">0</button><button type="button" data-key="enter" class="key-go" aria-label="Enter">✔</button>
+    </div>
+    <p id="santa-reply" class="result" aria-live="polite"></p>
+  </section>
+
+  <section id="panel-uninstall" class="panel" role="dialog" aria-modal="true" aria-labelledby="uninstall-title" hidden>
+    <button class="close" type="button" aria-label="Close">✕</button>
+    <h2 id="uninstall-title">🗑️ Uninstalling Elf…</h2>
+    <div class="meter big" aria-hidden="true"><div id="un-bar" class="meter-fill"></div></div>
+    <pre id="un-log" class="log" aria-live="polite"></pre>
+    <div id="un-done" class="result" hidden>
+      <p><strong>Only joking!</strong> The elf can't uninstall itself, but you can:</p>
+      <p>Press and hold the <strong>Elf OS</strong> icon on the Home Screen, then tap <strong>Remove App</strong>.</p>
+      <p>To just stop the jokes, use <strong>Santa Override</strong> (psst… it's Christmas Day as numbers).</p>
+    </div>
+  </section>
+
+  <section id="panel-help" class="panel" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+    <button class="close" type="button" aria-label="Close">✕</button>
+    <h2 id="help-title">❓ It's a prank!</h2>
+    <p><strong>Nothing on this iPad has really been hacked or changed.</strong> Naughty Elf OS is a pretend app for fun. It doesn't collect anything, track anyone or ask for any permissions.</p>
+    <ul class="help-list">
+      <li><strong>Leave the app:</strong> swipe up from the bottom of the screen.</li>
+      <li><strong>Silence it:</strong> tap 🔊 at the top.</li>
+      <li><strong>Stop the jokes:</strong> tap the button below, or use Santa Override.</li>
+      <li><strong>Delete it:</strong> press and hold the Elf OS icon on the Home Screen, then tap <strong>Remove App</strong>.</li>
+    </ul>
+    <div class="row">
+      <button id="calm-now" class="btn" type="button">😴 Send the elf to bed</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
