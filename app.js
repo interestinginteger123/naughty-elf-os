@@ -778,6 +778,143 @@
     return cancel;
   }
 
+  // ---------------------------------------------------------------- floating elf
+
+  // The elf floats over other apps as a picture-in-picture video. The 30 and 60 minute
+  // videos end on the elf holding a "that's an hour" sign, so the nudge needs no timers
+  // (iPadOS pauses the page's JavaScript once it's in the background).
+  const floatVideo = $("#float-video");
+  const floatGo = $("#float-go");
+  const floatStatus = $("#float-status");
+  let floatChoice = "elf-buddy";
+
+  function isFloating() {
+    return document.pictureInPictureElement === floatVideo ||
+      floatVideo.webkitPresentationMode === "picture-in-picture";
+  }
+
+  function canFloat() {
+    if (document.pictureInPictureEnabled && !floatVideo.disablePictureInPicture) return true;
+    return typeof floatVideo.webkitSupportsPresentationMode === "function" &&
+      floatVideo.webkitSupportsPresentationMode("picture-in-picture");
+  }
+
+  function startFloating() {
+    if (floatVideo.requestPictureInPicture && document.pictureInPictureEnabled) {
+      return floatVideo.requestPictureInPicture();
+    }
+    floatVideo.webkitSetPresentationMode("picture-in-picture");
+    return Promise.resolve();
+  }
+
+  function stopFloating() {
+    if (document.pictureInPictureElement === floatVideo) return document.exitPictureInPicture();
+    floatVideo.webkitSetPresentationMode("inline");
+    return Promise.resolve();
+  }
+
+  function showFloatState() {
+    const playing = !floatVideo.paused && !floatVideo.ended;
+    $$(".float-choice").forEach((c) => {
+      c.setAttribute("aria-pressed", String(c.dataset.elfVideo === floatChoice));
+      c.disabled = isFloating();
+    });
+    floatGo.disabled = false;
+    if (isFloating()) {
+      floatGo.textContent = "🏠 Bring the elf back";
+    } else if (playing && canFloat()) {
+      floatGo.textContent = "🫧 Make the elf float!";
+    } else {
+      floatGo.textContent = "▶️ Wake up the elf";
+    }
+  }
+
+  function loadChoice() {
+    const src = `pip/${floatChoice}.mp4`;
+    if (!floatVideo.src.endsWith(src)) {
+      floatVideo.src = src;
+      floatVideo.loop = floatChoice === "elf-buddy";
+    }
+  }
+
+  function wakeElf() {
+    loadChoice();
+    floatStatus.textContent = "Waking up the elf…";
+    return floatVideo.play().catch(() => {
+      floatStatus.textContent = "The elf couldn't wake up. The floating elf needs Wi-Fi. 📶";
+    });
+  }
+
+  floatGo.addEventListener("click", () => {
+    if (isFloating()) {
+      stopFloating().catch(() => {});
+      return;
+    }
+    if (floatVideo.paused || floatVideo.ended) {
+      wakeElf();
+      return;
+    }
+    if (!canFloat()) {
+      floatVideo.controls = true;
+      floatStatus.textContent = "This iPad won't let the elf float from here. Try opening Naughty Elf OS in Safari instead.";
+      return;
+    }
+    startFloating().catch(() => {
+      floatVideo.controls = true;
+      floatStatus.textContent = "The elf got stuck. Try the picture-in-picture button on the video instead.";
+    });
+  });
+
+  $$(".float-choice").forEach((choice) => choice.addEventListener("click", () => {
+    floatChoice = choice.dataset.elfVideo;
+    const wasPlaying = !floatVideo.paused;
+    loadChoice();
+    if (wasPlaying) wakeElf();
+    sound.play("beep");
+    showFloatState();
+  }));
+
+  floatVideo.addEventListener("playing", () => {
+    floatStatus.textContent = canFloat()
+      ? "The elf is awake! Tap \"Make the elf float\" to let it out."
+      : "The elf is awake!";
+    showFloatState();
+  });
+  floatVideo.addEventListener("pause", showFloatState);
+  floatVideo.addEventListener("error", () => {
+    floatStatus.textContent = "The floating elf needs Wi-Fi. 📶";
+    showFloatState();
+  });
+
+  // Safari fires both the standard and the webkit event, so only react to real changes.
+  let wasFloating = false;
+  function onFloatChange() {
+    if (isFloating() === wasFloating) return;
+    wasFloating = isFloating();
+    if (wasFloating) {
+      floatStatus.textContent = "The elf is floating! Swipe up to go home and open another app. 🫧";
+      say("Wheee! I'm free! 🫧");
+      sound.play("giggle");
+    } else {
+      floatStatus.textContent = "The elf is back in the app.";
+      floatVideo.pause();
+    }
+    showFloatState();
+  }
+  floatVideo.addEventListener("enterpictureinpicture", onFloatChange);
+  floatVideo.addEventListener("leavepictureinpicture", onFloatChange);
+  floatVideo.addEventListener("webkitpresentationmodechanged", onFloatChange);
+
+  function setupFloat() {
+    if (!floatStatus.textContent) {
+      floatStatus.textContent = "Pick how long the elf stays, then wake it up.";
+    }
+    showFloatState();
+    return () => {
+      if (!isFloating()) floatVideo.pause();
+    };
+  }
+
   // ---------------------------------------------------------------- help
 
   function setupHelp() {
@@ -797,6 +934,7 @@
     prank: () => { fillPrankPanel(); return null; },
     homework: setupHomework,
     santa: setupSanta,
+    float: setupFloat,
     uninstall: setupUninstall,
     help: setupHelp,
   };

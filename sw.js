@@ -1,5 +1,5 @@
 // Bump the version whenever any cached file changes so devices pick up the update.
-const CACHE = "naughty-elf-os-v1";
+const CACHE = "naughty-elf-os-v2";
 
 const ASSETS = [
   "./",
@@ -29,7 +29,11 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  // The floating elf videos are large and Safari streams them with range requests,
+  // so they always come straight from the network.
+  if (url.pathname.endsWith(".mp4")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(

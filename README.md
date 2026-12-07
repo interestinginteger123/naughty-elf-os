@@ -14,7 +14,21 @@ A pretend Christmas prank app for an iPad. A cheeky elf has "hacked" the tablet 
 - 🍪 **Biscuit Ransom**: the elf has hidden something and wants snacks
 - 🎁 **Today's Prank**: a different on-screen prank every day, plus a harmless prank idea to play on the family
 - 📚 **Homework Installer**: fake homework that never quite installs
+- 🫧 **Floating Elf**: the elf pops out in a picture-in-picture window and floats over other apps, with an optional friendly nudge after 30 minutes or an hour
 - 🎅 **Santa Override**: enter the secret code **1225** to send the elf to bed
+
+## Floating Elf
+
+Open **Floating Elf**, pick how long the elf stays, tap **Wake up the elf**, then **Make the elf float!** Swipe up to go home and the elf keeps bobbing about over whatever app is open. Drag it anywhere, push it off the edge of the screen to tuck it away, or tap ✕ on it to send it back.
+
+- **Just keep me company**: the elf dances and chats on a loop.
+- **Nudge me after 30 minutes / an hour**: when time's up the elf holds up a sign: *"That's an hour! Stretch, grab a snack, or carry on. You're the boss."* It's a reminder, not a lock.
+
+How it works: iPadOS doesn't let any app draw over, or control, other apps. Video picture-in-picture is the one thing that floats, so the elf is a video. The nudge is part of the video itself, because the iPad pauses the app's code in the background. The videos stream from the web, so the floating elf needs Wi-Fi. Everything else works offline.
+
+For real limits, use **Settings → Screen Time → App Limits** on the iPad.
+
+The videos in `pip/` are rendered on a Mac by `tools/build-videos.sh` (Swift + AVFoundation, no ffmpeg needed). Edit the messages or sign text in `tools/make-elf-video.swift`, then run the script.
 
 ## Getting out
 
@@ -73,6 +87,8 @@ The app is cached for offline use. After changing any file, bump `CACHE` in `sw.
 | `sw.js` | Service worker for offline use |
 | `manifest.webmanifest` | Makes it installable as an app |
 | `icons/` | App icons (`icon.svg` is the source; PNGs are rendered from it) |
+| `pip/` | Floating elf videos (streamed, not cached offline) |
+| `tools/` | Elf artwork and the script that renders the floating elf videos |
 
 To re-render the icons after editing `icons/icon.svg`:
 
@@ -87,4 +103,4 @@ rsvg-convert -w 512 -h 512 icon-maskable.svg -o icon-maskable-512.png
 
 ## Privacy
 
-No analytics, no cookies, no network calls beyond loading the app itself, and no permissions. A Content Security Policy stops the page from loading anything from anywhere else. The only things saved on the device are the mute setting and whether the elf is asleep.
+No analytics, no cookies, no network calls beyond loading the app itself (and the elf videos), and no permissions. A Content Security Policy stops the page from loading anything from anywhere else. The only things saved on the device are the mute setting and whether the elf is asleep.
