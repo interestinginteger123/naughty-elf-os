@@ -1112,6 +1112,14 @@
   }
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    // When an update takes over, reload once so the new version appears straight away.
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || reloaded || isFloating()) return;
+      reloaded = true;
+      location.reload();
+    });
     addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
   }
 })();

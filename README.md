@@ -75,7 +75,7 @@ python3 -m http.server 8000
 
 ### Updating
 
-The app is cached for offline use. After changing any file, bump `CACHE` in `sw.js` (for example `naughty-elf-os-v2`) so devices fetch the new version. On the iPad, close and reopen the app (sometimes twice) to pick it up.
+The app always fetches the latest files when it has a connection and falls back to its offline copy when it doesn't, so a deployed change appears the next time the app opens. If you add a new file, also add it to `ASSETS` in `sw.js`.
 
 ## Files
 
