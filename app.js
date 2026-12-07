@@ -158,14 +158,17 @@
     { text: "" },
     { text: "> Connecting to iPad.............. CONNECTED" },
     { text: "> Sneaking past bedtime........... OK" },
+    { text: "> Inspecting bedroom.............. TIDY-ISH 🧐" },
     { text: "> Searching for biscuits.......... 0 FOUND (rude)" },
-    { text: "> Uploading tinsel................ 100%" },
+    { text: "> Checking performing arts........ ⭐⭐⭐⭐⭐ BRAVO!" },
     { text: "> Hiding one sock................. DONE" },
     { text: "" },
     { text: "⚠ WARNING: THIS iPAD HAS BEEN HACKED BY AN ELF ⚠", cls: "warn" },
     { text: "" },
     { text: "> Installing Naughty Elf OS....... DONE" },
     { text: "Mwahaha! Hello, human. Let's have some fun. 🎄", cls: "gold" },
+    { text: "P.S. Well done in performing arts! The elves gave you a standing ovation. 🎭👏", cls: "gold" },
+    { text: "P.P.S. Keep that bedroom tidy. I'm watching… 👀", cls: "gold" },
   ];
 
   // ---------------------------------------------------------------- sound
@@ -1064,8 +1067,10 @@
       if (line.cls) span.className = line.cls;
       out.appendChild(span);
       span.classList.add("cursor");
-      for (let i = 1; i <= line.text.length; i++) {
-        span.textContent = line.text.slice(0, i);
+      // Array.from keeps emoji whole while typing.
+      const chars = Array.from(line.text);
+      for (let i = 1; i <= chars.length; i++) {
+        span.textContent = chars.slice(0, i).join("");
         if (!skip && !reducedMotion) {
           if (i % 3 === 0) sound.play("beep");
           await wait(24);
